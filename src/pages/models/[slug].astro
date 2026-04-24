@@ -1,0 +1,169 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ContactForm from "../../components/ContactForm.astro";
+import ModelCard from "../../components/ModelCard.astro";
+import { models, modelsOrdered } from "../../data/models.ts";
+import { asset } from "../../lib/url.ts";
+
+export function getStaticPaths() {
+  return models.map((m) => ({ params: { slug: m.slug }, props: { model: m } }));
+}
+
+const { model } = Astro.props;
+const related = modelsOrdered.filter((m) => m.slug !== model.slug).slice(0, 4);
+const isLive = model.status === "live";
+const metrics = [
+  model.area && { label: "Площадь", value: model.area },
+  model.dimensions && { label: "Габариты", value: model.dimensions },
+  { label: "Срок производства", value: "30–90 дней" },
+  model.priceFrom && { label: "Цена", value: model.priceFrom },
+].filter(Boolean) as { label: string; value: string }[];
+---
+
+<Layout title={`${model.name} — модульный дом`} description={model.tagline} ogImage={model.hero}>
+  <section class="on-dark relative min-h-[70vh] md:min-h-[85vh] overflow-hidden bg-[var(--color-ink)] text-[var(--color-ink-50)]">
+    <img
+      src={asset(model.hero)}
+      alt={`Модульный дом ${model.name}`}
+      width="1920"
+      height="1080"
+      class="absolute inset-0 w-full h-full object-cover opacity-75"
+      fetchpriority="high"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/80"></div>
+    <div class="relative container-x min-h-[70vh] md:min-h-[85vh] flex flex-col justify-end pb-14 md:pb-20">
+      <a href={asset("/#models")} class="eyebrow text-[var(--color-ink-300)] mb-5 inline-flex items-center gap-2 hover:text-[var(--color-ink-50)]">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        Все модели
+      </a>
+      <p class="eyebrow text-[var(--color-accent)] mb-4" data-reveal>Модульный дом</p>
+      <h1 class="h-display max-w-5xl text-[var(--color-ink-50)]" data-reveal>
+        {model.name}
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg md:text-xl text-[var(--color-ink-300)]" data-reveal>
+        {model.tagline}
+      </p>
+      <div class="mt-8 flex flex-col sm:flex-row gap-3" data-reveal>
+        <a href={`#model-form-${model.slug}`} class="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[var(--radius-pill)] bg-[var(--color-accent)] text-[var(--color-ink)] font-medium hover:bg-[var(--color-accent-600)] transition-colors">
+          {isLive ? "Запросить цену" : "Уведомить о выпуске"}
+        </a>
+        <a href={asset("/#models")} class="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[var(--radius-pill)] border border-[var(--color-ink-700)] text-[var(--color-ink-50)] font-medium hover:bg-white/5 transition-colors">
+          Сравнить с другими
+        </a>
+      </div>
+      {!isLive && (
+        <span class="mt-6 inline-block px-4 py-2 rounded-[var(--radius-pill)] bg-[var(--color-surface)]/95 text-[var(--color-ink-900)] text-xs uppercase tracking-[0.14em] w-fit">
+          Готовится к выпуску
+        </span>
+      )}
+    </div>
+  </section>
+
+  {metrics.length > 0 && (
+    <section class="container-x py-16 md:py-20">
+      <dl class={`grid gap-6 md:gap-10 ${metrics.length === 2 ? "md:grid-cols-2" : metrics.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
+        {metrics.map((m) => (
+          <div data-reveal>
+            <dt class="eyebrow">{m.label}</dt>
+            <dd class="mt-3 font-display font-extrabold text-3xl">{m.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+
+  <section class="container-x py-10 md:py-16">
+    <div class="grid md:grid-cols-12 gap-10 md:gap-16">
+      <div class="md:col-span-5" data-reveal>
+        <p class="eyebrow">О модели</p>
+        <h2 class="h-sub mt-4">
+          {model.highlights[0]}
+        </h2>
+      </div>
+      <div class="md:col-span-7 space-y-5 text-lg text-[var(--color-ink-700)] leading-relaxed" data-reveal>
+        {model.description.map((p) => <p>{p}</p>)}
+        {model.highlights.length > 0 && (
+          <ul class="mt-8 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-base text-[var(--color-ink-900)]">
+            {model.highlights.map((h) => (
+              <li class="flex gap-3">
+                <span class="mt-2 block w-1.5 h-1.5 rounded-full bg-[var(--color-accent-600)] shrink-0" aria-hidden="true"></span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {model.rooms && model.rooms.length > 0 && (
+    <section class="container-x py-16 md:py-24">
+      <div class="bg-[var(--color-ink-100)] rounded-[var(--radius-card)] p-8 md:p-12">
+        <p class="eyebrow">Планировка</p>
+        <h3 class="h-sub mt-3">Помещения</h3>
+        <dl class="mt-10 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
+          {model.rooms.map((r) => (
+            <div>
+              <dt class="text-sm text-[var(--color-ink-500)]">{r.label}</dt>
+              <dd class="mt-2 font-display font-extrabold text-2xl">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  {model.gallery.length > 0 && (
+    <section class="container-x py-16 md:py-24">
+      <p class="eyebrow" data-reveal>Галерея</p>
+      <h2 class="h-sub mt-3" data-reveal>Как выглядит модуль</h2>
+      <div class="mt-10 grid gap-4 md:gap-6 grid-cols-2 md:grid-cols-3">
+        {model.gallery.map((src, i) => (
+          <button
+            type="button"
+            data-lightbox-trigger
+            data-src={asset(src)}
+            data-alt={`Модульный дом ${model.name} — фото ${i + 1}`}
+            aria-label={`Открыть фото ${i + 1} модели ${model.name}`}
+            data-reveal
+            class="group relative overflow-hidden rounded-[var(--radius-card)] bg-[var(--color-ink-300)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-4"
+            style={i === 0 ? "grid-column: span 2; grid-row: span 2; aspect-ratio: 1;" : "aspect-ratio: 4/3;"}
+          >
+            <img src={asset(src)} loading="lazy" decoding="async" width="1200" height="900" alt={`Модульный дом ${model.name}`} class="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] group-hover:scale-[1.05]" />
+          </button>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="on-dark bg-[var(--color-ink)] text-[var(--color-ink-50)]">
+    <div class="container-x py-20 md:py-28">
+      <div class="grid md:grid-cols-12 gap-10">
+        <div class="md:col-span-5" data-reveal>
+          <p class="eyebrow text-[var(--color-accent)]">Расчёт</p>
+          <h2 class="h-section mt-4">
+            {isLive ? `Запросить цену на ${model.name}` : `Уведомим о запуске ${model.name}`}
+          </h2>
+          <p class="mt-6 text-[var(--color-ink-300)] max-w-md">
+            {isLive
+              ? "Укажите регион и сроки — пришлём коммерческое предложение и спецификацию комплектации."
+              : "Оставьте контакт — первыми пришлём фото, планировку и цену, когда модель выйдет в серию."}
+          </p>
+        </div>
+        <div class="md:col-span-7 bg-[var(--color-surface)] text-[var(--color-ink-900)] rounded-[var(--radius-card)] p-6 md:p-10" data-reveal>
+          <ContactForm id={`model-form-${model.slug}`} formName={`Заявка · ${model.name}`} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x py-20 md:py-28">
+    <div class="flex items-end justify-between mb-10" data-reveal>
+      <h2 class="h-sub">Другие модели</h2>
+      <a href={asset("/#models")} class="text-sm accent-link hover:text-[var(--color-ink-900)]">Смотреть все →</a>
+    </div>
+    <div class="grid gap-6 md:gap-8 grid-cols-2 md:grid-cols-4">
+      {related.map((m) => <ModelCard model={m} variant="compact" />)}
+    </div>
+  </section>
+</Layout>

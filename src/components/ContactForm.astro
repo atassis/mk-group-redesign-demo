@@ -1,0 +1,92 @@
+---
+import { site } from "../data/site.ts";
+
+type Props = {
+  id?: string;
+  formName?: string;
+};
+const { id = "contact-form", formName = "Заявка с сайта" } = Astro.props;
+const t = site.tildaForm;
+---
+
+<form
+  id={id}
+  data-contact-form
+  action={t.action}
+  method="POST"
+  target="mk-tilda-sink"
+  enctype="multipart/form-data"
+  class="grid gap-5 md:grid-cols-2"
+  novalidate
+>
+  <!-- Hidden Tilda meta — такой же бэкенд, как у mk-group15.ru -->
+  <input type="hidden" name="formid" value={t.formid} />
+  <input type="hidden" name="formservices[]" value={t.service} />
+  <input type="hidden" name="projectid" value={t.projectid} />
+  <input type="hidden" name="formskey" value={t.formskey} />
+  <input type="hidden" name="FormName" value={formName} />
+  <input type="hidden" name="FormSource" value="redesign-concept" />
+  <input type="hidden" name="tranid" />
+
+  <label class="grid gap-2">
+    <span class="text-xs uppercase tracking-[0.14em] text-[var(--color-ink-500)]">
+      Имя
+    </span>
+    <input
+      type="text"
+      name="Name"
+      required
+      autocomplete="name"
+      class="h-12 px-4 rounded-[var(--radius-card)] border border-[var(--color-ink-300)] bg-white text-[var(--color-ink-900)] focus:border-[var(--color-ink)] outline-none transition-colors"
+    />
+  </label>
+  <label class="grid gap-2">
+    <span class="text-xs uppercase tracking-[0.14em] text-[var(--color-ink-500)]">
+      Телефон
+    </span>
+    <input
+      type="tel"
+      name="Phone"
+      required
+      autocomplete="tel"
+      inputmode="tel"
+      placeholder="+7"
+      class="h-12 px-4 rounded-[var(--radius-card)] border border-[var(--color-ink-300)] bg-white text-[var(--color-ink-900)] focus:border-[var(--color-ink)] outline-none transition-colors"
+    />
+  </label>
+  <label class="grid gap-2 md:col-span-2">
+    <span class="text-xs uppercase tracking-[0.14em] text-[var(--color-ink-500)]">
+      Комментарий
+    </span>
+    <textarea
+      name="Message"
+      rows="3"
+      class="px-4 py-3 rounded-[var(--radius-card)] border border-[var(--color-ink-300)] bg-white text-[var(--color-ink-900)] focus:border-[var(--color-ink)] outline-none resize-none transition-colors"
+    ></textarea>
+  </label>
+  <label class="md:col-span-2 flex items-start gap-3 text-sm text-[var(--color-ink-700)] cursor-pointer">
+    <input
+      type="checkbox"
+      name="consent"
+      value="yes"
+      required
+      checked
+      class="mt-1 w-4 h-4 accent-[var(--color-accent-600)] shrink-0"
+    />
+    <span>
+      Согласен на обработку персональных данных для ответа на заявку.
+    </span>
+  </label>
+  <div class="md:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 justify-between pt-1">
+    <p class="text-xs text-[var(--color-ink-500)] max-w-md">
+      Заявка уходит в&nbsp;тот&nbsp;же backend, что и&nbsp;форма на&nbsp;mk-group15.ru.
+    </p>
+    <button
+      type="submit"
+      class="inline-flex justify-center items-center gap-2 h-12 px-7 rounded-[var(--radius-pill)] bg-[var(--color-ink)] text-[var(--color-ink-50)] font-medium hover:bg-[var(--color-accent-700)] transition-colors whitespace-nowrap"
+    >
+      Отправить заявку
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</form>

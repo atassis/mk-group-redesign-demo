@@ -1,0 +1,81 @@
+---
+import { site, nav } from "../data/site.ts";
+import Logo from "./Logo.astro";
+import { asset } from "../lib/url.ts";
+---
+
+<footer class="bg-[var(--color-ink)] text-[var(--color-ink-300)] mt-24">
+  <div class="container-x py-16 md:py-24 grid gap-12 md:grid-cols-12">
+    <div class="md:col-span-5">
+      <Logo variant="light" size="lg" />
+      <p class="mt-6 text-sm max-w-sm leading-relaxed">
+        Заводская сборка модульных домов во Владикавказе. Производство, доставка, установка — своими силами.
+      </p>
+      <div class="mt-8 flex gap-3">
+        <a
+          href={site.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2 rounded-[var(--radius-pill)] bg-[var(--color-ink-50)] text-[var(--color-ink)] text-sm font-medium hover:bg-[var(--color-accent)] transition-colors"
+        >
+          WhatsApp
+        </a>
+        <a
+          href="#contact-form"
+          class="px-4 py-2 rounded-[var(--radius-pill)] border border-[var(--color-ink-700)] text-[var(--color-ink-50)] text-sm font-medium hover:border-[var(--color-ink-300)]"
+        >
+          Написать нам
+        </a>
+      </div>
+    </div>
+    <div class="md:col-span-3">
+      <p class="eyebrow text-[var(--color-ink-500)]">Навигация</p>
+      <ul class="mt-5 space-y-3 text-sm">
+        {nav.map((l) => (
+          <li><a href={asset(l.href)} class="hover:text-[var(--color-ink-50)]">{l.label}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="md:col-span-4">
+      <p class="eyebrow text-[var(--color-ink-500)]">Офис продаж</p>
+      <ul class="mt-5 space-y-3 text-sm">
+        <li>
+          <a class="hover:text-[var(--color-ink-50)]" href={site.phoneHref}>{site.phone}</a>
+        </li>
+        <li>
+          <a class="hover:text-[var(--color-ink-50)]" href={site.emailHref}>{site.email}</a>
+        </li>
+        <li>{site.address}</li>
+        <li class="text-[var(--color-ink-500)]">{site.hours}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-[var(--color-ink-700)]">
+    <div class="container-x py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[var(--color-ink-500)]">
+      <p>© {site.year} {site.legalName}. Все права защищены.</p>
+      <p>
+        Концепт-редизайн. Действующий сайт —
+        <a href="https://mk-group15.ru" class="underline decoration-dotted hover:text-[var(--color-ink-300)]">mk-group15.ru</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<div
+  data-lightbox
+  role="dialog"
+  aria-modal="true"
+  aria-label="Просмотр фото"
+  aria-hidden="true"
+  class="fixed inset-0 z-[60] bg-black/90 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4 [&.is-open]:opacity-100 [&.is-open]:pointer-events-auto"
+>
+  <button
+    type="button"
+    data-lightbox-close
+    aria-label="Закрыть фото"
+    class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <img alt="" class="max-w-full max-h-full object-contain rounded-lg" />
+</div>

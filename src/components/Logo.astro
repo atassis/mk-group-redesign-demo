@@ -1,0 +1,38 @@
+---
+type Props = {
+  variant?: "light" | "dark";
+  size?: "sm" | "md" | "lg";
+};
+const { variant = "dark", size = "md" } = Astro.props;
+const fg = variant === "light" ? "var(--color-ink-50)" : "var(--color-ink-900)";
+const accent = "var(--color-accent-600)";
+const sizes = { sm: 20, md: 28, lg: 40 };
+const h = sizes[size];
+---
+
+<span class="inline-flex items-center gap-2.5" aria-label="MK-ГРУПП">
+  <svg
+    width={h}
+    height={h}
+    viewBox="0 0 40 40"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-hidden="true"
+  >
+    <!-- mountain silhouette + M letterform -->
+    <path
+      d="M2 32 L12 14 L20 26 L28 10 L38 32 Z"
+      fill="none"
+      stroke={fg}
+      stroke-width="2.2"
+      stroke-linejoin="round"
+    />
+    <circle cx="28" cy="10" r="2.4" fill={accent} />
+  </svg>
+  <span
+    class="font-display font-extrabold tracking-tight"
+    style={`font-size: ${h * 0.68}px; line-height: 1;`}
+  >
+    <span style={`color: ${fg}`}>MK</span><span style={`color: ${accent}`}>·ГРУПП</span>
+  </span>
+</span>

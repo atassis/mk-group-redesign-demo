@@ -1,0 +1,290 @@
+---
+import "../styles/global.css";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { site } from "../data/site.ts";
+import { asset } from "../lib/url.ts";
+
+type Props = {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  jsonLd?: unknown;
+};
+
+const {
+  title,
+  description = site.description,
+  ogImage = "/images/og-cover.webp",
+  jsonLd,
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} · Модульные дома Владикавказ`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
+const ogImageAbs = new URL(asset(ogImage), Astro.site ?? site.url).toString();
+
+const localBusinessLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: site.legalName,
+  alternateName: site.name,
+  url: site.url,
+  telephone: site.phone,
+  email: site.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Холодный переулок, 2",
+    addressLocality: "Владикавказ",
+    addressRegion: "Республика Северная Осетия — Алания",
+    addressCountry: "RU",
+  },
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "09:00",
+    closes: "18:00",
+  },
+  areaServed: "RU",
+  image: ogImageAbs,
+};
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    {import.meta.env.PUBLIC_DEMO === "true" && (
+      <meta name="robots" content="noindex,nofollow" />
+    )}
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageAbs} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageAbs} />
+
+    <meta name="theme-color" content="#0d0d0d" />
+
+    <link rel="icon" href={asset("/favicon.svg")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset("/favicon.svg")} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@400;800&display=swap"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(localBusinessLd)} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body class="bg-[var(--color-surface)] text-[var(--color-ink-900)]">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:bg-[var(--color-accent)] focus:text-[var(--color-ink)] focus:px-4 focus:py-2 focus:rounded"
+    >
+      К содержимому
+    </a>
+    <Nav />
+    <main id="main"><slot /></main>
+    <Footer />
+
+    <a
+      href={site.whatsapp}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Написать в WhatsApp"
+      class="lg:hidden fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
+    >
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+        <path d="M16 .5C7.44.5.5 7.44.5 16c0 2.82.74 5.56 2.14 7.98L.5 31.5l7.72-2.02a15.5 15.5 0 007.78 2.02c8.56 0 15.5-6.94 15.5-15.5S24.56.5 16 .5zm0 28.23c-2.47 0-4.88-.66-6.99-1.91l-.5-.3-4.58 1.2 1.22-4.46-.32-.52a12.73 12.73 0 11 23.7-6.74c0 7.02-5.71 12.73-12.73 12.73zm7.02-9.53c-.38-.19-2.26-1.11-2.61-1.24-.35-.13-.6-.19-.86.19s-.98 1.24-1.21 1.5c-.22.25-.45.29-.83.1-.38-.19-1.61-.59-3.07-1.89-1.13-1-1.9-2.24-2.12-2.62-.22-.38-.02-.58.17-.77.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.48-.03-.67-.1-.19-.86-2.07-1.18-2.84-.31-.74-.62-.64-.86-.65-.22-.01-.48-.01-.74-.01-.25 0-.67.1-1.02.48-.35.38-1.34 1.31-1.34 3.19 0 1.88 1.37 3.7 1.56 3.95.19.25 2.7 4.12 6.54 5.78.91.39 1.62.63 2.18.81.92.29 1.75.25 2.41.15.74-.11 2.26-.92 2.58-1.81.32-.89.32-1.66.22-1.82-.09-.15-.35-.25-.73-.44z"/>
+      </svg>
+    </a>
+
+    <!-- Hidden iframe sink: форма POST-ит сюда, Tilda принимает и кладёт в тот же webhook, что у основного сайта. -->
+    <iframe
+      name="mk-tilda-sink"
+      title="Tilda form sink"
+      aria-hidden="true"
+      tabindex="-1"
+      class="absolute w-0 h-0 border-0 opacity-0 pointer-events-none"
+    ></iframe>
+
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-4 rounded-xl bg-[var(--color-ink)] text-[var(--color-ink-50)] shadow-lg opacity-0 translate-y-4 pointer-events-none transition-all duration-300 z-50 text-sm max-w-[calc(100%-2rem)]"
+    >
+      Спасибо! Мы свяжемся с вами в ближайшее время.
+    </div>
+
+    <script is:inline>
+      (() => {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-visible");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+        );
+        document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+
+        // ---- Mobile menu ----
+        const burgers = document.querySelectorAll("[data-burger]");
+        const menu = document.querySelector("[data-mobile-menu]");
+        let lastFocusBeforeMenu = null;
+
+        function openMenu() {
+          if (!menu) return;
+          lastFocusBeforeMenu = document.activeElement;
+          menu.classList.add("is-open");
+          menu.removeAttribute("aria-hidden");
+          burgers.forEach((b) => b.setAttribute("aria-expanded", "true"));
+          document.body.style.overflow = "hidden";
+          const firstLink = menu.querySelector("a, button");
+          firstLink?.focus();
+        }
+        function closeMenu() {
+          if (!menu) return;
+          menu.classList.remove("is-open");
+          menu.setAttribute("aria-hidden", "true");
+          burgers.forEach((b) => b.setAttribute("aria-expanded", "false"));
+          document.body.style.overflow = "";
+          lastFocusBeforeMenu?.focus?.();
+        }
+        burgers.forEach((b) =>
+          b.addEventListener("click", () => {
+            const isOpen = menu?.classList.contains("is-open");
+            isOpen ? closeMenu() : openMenu();
+          })
+        );
+        menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMenu));
+
+        // focus trap inside menu
+        menu?.addEventListener("keydown", (e) => {
+          if (e.key !== "Tab") return;
+          const focusable = menu.querySelectorAll("a, button");
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        });
+
+        // ---- Lightbox ----
+        const lightbox = document.querySelector("[data-lightbox]");
+        const lightboxImg = lightbox?.querySelector("img");
+        const lightboxClose = lightbox?.querySelector("[data-lightbox-close]");
+        let lastFocusBeforeLightbox = null;
+
+        function openLightbox(src, alt) {
+          if (!lightbox || !lightboxImg) return;
+          lastFocusBeforeLightbox = document.activeElement;
+          lightboxImg.src = src;
+          lightboxImg.alt = alt || "";
+          lightbox.classList.add("is-open");
+          lightbox.removeAttribute("aria-hidden");
+          document.body.style.overflow = "hidden";
+          lightboxClose?.focus?.();
+        }
+        function closeLightbox() {
+          if (!lightbox) return;
+          lightbox.classList.remove("is-open");
+          lightbox.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+          lastFocusBeforeLightbox?.focus?.();
+        }
+        document.querySelectorAll("[data-lightbox-trigger]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const src = el.getAttribute("data-src") || el.querySelector("img")?.src;
+            const alt = el.getAttribute("data-alt") || el.querySelector("img")?.alt;
+            if (src) openLightbox(src, alt);
+          });
+        });
+        lightbox?.addEventListener("click", (e) => {
+          if (e.target === lightbox || e.target === lightboxClose || lightboxClose?.contains(e.target)) {
+            closeLightbox();
+          }
+        });
+
+        // ---- Escape closes menu and lightbox ----
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape") return;
+          if (lightbox?.classList.contains("is-open")) closeLightbox();
+          else if (menu?.classList.contains("is-open")) closeMenu();
+        });
+
+        // ---- Toast ----
+        const toast = document.getElementById("toast");
+        function showToast(msg) {
+          if (!toast) return;
+          if (msg) toast.textContent = msg;
+          toast.classList.remove("opacity-0", "translate-y-4");
+          toast.classList.add("opacity-100", "translate-y-0");
+          setTimeout(() => {
+            toast.classList.add("opacity-0", "translate-y-4");
+            toast.classList.remove("opacity-100", "translate-y-0");
+          }, 3500);
+        }
+
+        // ---- Form: валидация + Tilda-submit через hidden iframe ----
+        const sinkIframe = document.querySelector('iframe[name="mk-tilda-sink"]');
+        let pendingSubmit = null;
+        sinkIframe?.addEventListener("load", () => {
+          // Первый load — сам iframe (пустой). Дальше приходят ответы Tilda.
+          if (!pendingSubmit) return;
+          const form = pendingSubmit;
+          pendingSubmit = null;
+          form.reset();
+          showToast("Спасибо! Мы свяжемся с вами в ближайшее время.");
+        });
+        document.querySelectorAll("form[data-contact-form]").forEach((form) => {
+          form.addEventListener("submit", (e) => {
+            const fd = new FormData(form);
+            const name = (fd.get("Name") || "").toString().trim();
+            const phone = (fd.get("Phone") || "").toString().trim();
+            const consent = fd.get("consent");
+            if (!name || !phone) {
+              e.preventDefault();
+              showToast("Заполните имя и телефон.");
+              return;
+            }
+            if (!consent) {
+              e.preventDefault();
+              showToast("Подтвердите согласие на обработку данных.");
+              return;
+            }
+            // tranid — уникальный идентификатор попытки, как у Tilda
+            const tranidInput = form.querySelector('input[name="tranid"]');
+            if (tranidInput) {
+              tranidInput.value = `${Date.now()}.${Math.random().toString(36).slice(2, 9)}`;
+            }
+            // Разрешаем нативный submit в hidden iframe, и отметим форму для onload-колбэка
+            pendingSubmit = form;
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

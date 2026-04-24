@@ -1,0 +1,57 @@
+---
+import type { Model } from "../data/models.ts";
+import { asset } from "../lib/url.ts";
+type Props = { model: Model; variant?: "full" | "compact" };
+const { model, variant = "full" } = Astro.props;
+const href = asset(`/models/${model.slug}`);
+const ratio = variant === "compact" ? "aspect-[4/3]" : "aspect-[3/4]";
+const titleSize =
+  variant === "compact" ? "text-xl md:text-2xl" : "text-2xl md:text-3xl";
+---
+
+<a
+  href={href}
+  data-reveal
+  class={`group relative block overflow-hidden rounded-[var(--radius-card)] bg-[var(--color-ink-100)] ${ratio} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-ink)]`}
+>
+  <img
+    src={asset(model.hero)}
+    alt={`Модульный дом ${model.name}`}
+    loading="lazy"
+    decoding="async"
+    width="1200"
+    height={variant === "compact" ? "900" : "1600"}
+    class="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] group-hover:scale-[1.04]"
+  />
+  <div
+    class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10 group-hover:from-black/90 transition-colors"
+  ></div>
+  {
+    model.status === "soon" && (
+      <span class="absolute top-4 right-4 text-[10px] uppercase tracking-[0.14em] font-medium px-3 py-1 rounded-[var(--radius-pill)] bg-[var(--color-surface)]/95 text-[var(--color-ink-900)]">
+        Готовится
+      </span>
+    )
+  }
+  <div class="absolute inset-x-0 bottom-0 p-5 md:p-7 text-[var(--color-ink-50)]">
+    <p class="text-[11px] uppercase tracking-[0.16em] opacity-80 mb-2">
+      Модульный дом
+    </p>
+    <h3 class={`font-display font-extrabold ${titleSize}`}>
+      {model.name}
+    </h3>
+    {variant === "full" && (
+      <div class="mt-4 flex items-center justify-between text-sm">
+        <span class="opacity-85">
+          {model.area ?? model.tagline}
+        </span>
+        <span class="inline-flex items-center gap-2 font-medium">
+          Подробнее
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </div>
+    )}
+  </div>
+</a>

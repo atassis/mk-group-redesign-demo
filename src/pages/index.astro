@@ -1,0 +1,424 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ModelCard from "../components/ModelCard.astro";
+import ContactForm from "../components/ContactForm.astro";
+import WallSection from "../components/WallSection.astro";
+import { liveModels, soonModels } from "../data/models.ts";
+import { site } from "../data/site.ts";
+import { asset } from "../lib/url.ts";
+
+const advantages = [
+  {
+    title: "30–90 дней",
+    text: "Модуль собирается на производстве. Срок — фиксированный на старте, без сюрпризов «на стройке».",
+  },
+  {
+    title: "Зима и лето — одинаково",
+    text: "Стальная рама, ППУ 150 мм, приточно-вытяжная вентиляция. Модуль рассчитан на кавказский перепад от −20 до +35.",
+  },
+  {
+    title: "Доставка по России",
+    text: "Привозим в сборе на трале. Подключение к фундаменту и коммуникациям — за один день.",
+  },
+  {
+    title: "Заезжаете с чемоданами",
+    text: "Мебель, техника, свет, текстиль — уже внутри. Ключи → и вы живёте.",
+  },
+];
+
+const process = [
+  { step: "01", title: "Заявка и расчёт", text: "Обсуждаем задачу: глэмпинг или частный дом, регион, сроки. Присылаем смету за 1–2 дня." },
+  { step: "02", title: "Выбор модели", text: "Подбираем модель из линейки. При необходимости адаптируем планировку и комплектацию под сценарий." },
+  { step: "03", title: "Производство", text: "Запускаем модуль в цех. Присылаем фотоотчёт по этапам — рама, утепление, отделка, комплектация." },
+  { step: "04", title: "Доставка", text: "Согласуем логистику и точку установки. Везём в сборе, тралом, в любую точку России." },
+  { step: "05", title: "Монтаж и запуск", text: "Ставим на фундамент, подключаем коммуникации, сдаём объект. День на участке — и всё." },
+];
+
+const faqs = [
+  { q: "Нужен ли фундамент?", a: "Да. В зависимости от грунта — бетонные столбы или винтовые сваи. Схему готовим после выезда или по данным участка." },
+  { q: "Что нужно для ввода в эксплуатацию?", a: "После доставки — подключить электричество и канализацию. Всё остальное (отопление, водоснабжение, вентиляция) уже собрано внутри модуля." },
+  { q: "Можно ли заказать дом по индивидуальному проекту?", a: "Да, но от базы серийных моделей. Полностью индивидуальный проект с нуля не делаем — меняем планировку, комплектацию и отделку под задачу." },
+  { q: "Какая гарантия?", a: "На стальную раму и основные узлы конструкции. Срок и условия фиксируем в договоре — зависят от модели и сценария эксплуатации." },
+  { q: "Подходит ли для гранта на туризм?", a: "Да. Модули соответствуют требованиям к объектам размещения в туристической отрасли. Компания — член Российского союза туриндустрии." },
+];
+
+const gallery = [
+  { src: "/images/gallery-exterior-1.webp", alt: "Модульный дом на участке" },
+  { src: "/images/gallery-exterior-2.webp", alt: "Экстерьер модульного дома" },
+  { src: "/images/gallery-exterior-3.webp", alt: "Группа модульных домов" },
+  { src: "/images/gallery-interior-1.webp", alt: "Интерьер: гостиная с панорамным окном" },
+  { src: "/images/gallery-interior-2.webp", alt: "Интерьер: кухня-гостиная" },
+  { src: "/images/gallery-interior-3.webp", alt: "Интерьер: спальня" },
+  { src: "/images/gallery-exterior-5.webp", alt: "Модуль на фоне гор" },
+  { src: "/images/gallery-exterior-6.webp", alt: "Модуль с террасой" },
+  { src: "/images/gallery-exterior-4.webp", alt: "Корпус гостевого комплекса" },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+
+<Layout jsonLd={faqJsonLd}>
+  <!-- HERO -->
+  <section class="on-dark relative min-h-[92vh] md:min-h-[100vh] overflow-hidden bg-[var(--color-ink)] text-[var(--color-ink-50)]">
+    <img
+      src={asset("/images/hero-mountain.webp")}
+      alt="Модульный дом в кавказской горной локации"
+      width="1920"
+      height="1280"
+      class="absolute inset-0 w-full h-full object-cover opacity-70"
+      fetchpriority="high"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/85"></div>
+    <div class="relative container-x min-h-[92vh] md:min-h-[100vh] flex flex-col justify-end pb-16 md:pb-24">
+      <p class="eyebrow text-[var(--color-accent)] mb-6" data-reveal>
+        Модульные дома · Владикавказ
+      </p>
+      <h1 class="h-display max-w-5xl text-[var(--color-ink-50)]" data-reveal>
+        Дом уезжает <br class="hidden md:inline" />с завода. На участке <br class="hidden md:inline" />вас ждут <span class="text-[var(--color-accent)]">ключи.</span>
+      </h1>
+      <p class="mt-8 max-w-2xl text-lg md:text-xl text-[var(--color-ink-300)] leading-relaxed" data-reveal>
+        Собираем на производстве за 30–90 дней. Привозим в сборе, ставим за один день, сдаём с мебелью и техникой. Возим по всей России.
+      </p>
+      <div class="mt-10 flex flex-col sm:flex-row gap-3" data-reveal>
+        <a href="#contact-form" class="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-[var(--radius-pill)] bg-[var(--color-accent)] text-[var(--color-ink)] font-medium hover:bg-[var(--color-accent-600)] transition-colors">
+          Запросить расчёт
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+        <a href="#models" class="inline-flex items-center justify-center gap-2 h-14 px-8 rounded-[var(--radius-pill)] border border-[var(--color-ink-700)] text-[var(--color-ink-50)] font-medium hover:bg-white/5 transition-colors">
+          Смотреть модели
+        </a>
+      </div>
+      <div class="hidden md:flex absolute bottom-10 right-6 lg:right-20 flex-col items-end text-xs uppercase tracking-[0.14em] text-[var(--color-ink-300)]">
+        <span class="block w-px h-10 bg-[var(--color-ink-300)] mb-3"></span>
+        Скролл
+      </div>
+    </div>
+  </section>
+
+  <!-- KAVKAZ STORYTELLING -->
+  <section class="container-x py-20 md:py-28">
+    <div class="grid md:grid-cols-12 gap-10 md:gap-16 items-start">
+      <div class="md:col-span-5" data-reveal>
+        <p class="eyebrow">Где мы</p>
+        <h2 class="h-section mt-5">
+          Производство в предгорьях Кавказа.
+        </h2>
+      </div>
+      <div class="md:col-span-7 space-y-5 text-lg md:text-xl text-[var(--color-ink-700)] leading-relaxed" data-reveal>
+        <p>
+          Наш цех — во&nbsp;Владикавказе, в&nbsp;Республике Северная Осетия-Алания. Здесь зима даёт&nbsp;&minus;20, лето&nbsp;&mdash;&nbsp;+35, а&nbsp;горный ветер проверяет узлы не&nbsp;хуже, чем любая сертификационная лаборатория.
+        </p>
+        <p>
+          Каждый модуль сдаёт экзамен на&nbsp;климат ещё до&nbsp;того, как уедет к&nbsp;заказчику. Мы&nbsp;собираем, везём, ставим — и&nbsp;отвечаем за&nbsp;объект от&nbsp;первой сметы до&nbsp;приёмки.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADVANTAGES -->
+  <section class="bg-[var(--color-ink-100)]">
+    <div class="container-x py-20 md:py-28">
+      <div class="grid md:grid-cols-12 gap-10 md:gap-16">
+        <div class="md:col-span-4" data-reveal>
+          <p class="eyebrow">Почему MK-ГРУПП</p>
+          <h2 class="h-section mt-5">
+            Всё, за что ненавидят стройку, — мы вынесли в цех.
+          </h2>
+        </div>
+        <div class="md:col-span-8 grid sm:grid-cols-2 gap-8 md:gap-10">
+          {advantages.map((a) => (
+            <div data-reveal>
+              <div class="font-display font-extrabold text-2xl md:text-3xl text-[var(--color-ink-900)]">
+                {a.title}
+              </div>
+              <p class="mt-3 text-[var(--color-ink-700)] leading-relaxed">{a.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE MODELS -->
+  <section id="models" class="on-dark bg-[var(--color-ink)] text-[var(--color-ink-50)]">
+    <div class="container-x py-20 md:py-28">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6" data-reveal>
+        <div>
+          <p class="eyebrow">Модельный ряд</p>
+          <h2 class="h-section mt-5 max-w-3xl">
+            Три модели в&nbsp;серии. Ещё семь — на&nbsp;подходе.
+          </h2>
+        </div>
+        <p class="text-[var(--color-ink-300)] max-w-md">
+          В&nbsp;серии — Панорама&nbsp;10, Семейный и&nbsp;Студия: полные планировки, галереи, характеристики. Остальные готовятся к&nbsp;выпуску в&nbsp;2026.
+        </p>
+      </div>
+      <div class="mt-10 md:mt-16 grid gap-6 md:gap-8 grid-cols-1 md:grid-cols-3">
+        {liveModels.map((m) => <ModelCard model={m} variant="full" />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="container-x py-20 md:py-24">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6" data-reveal>
+      <div>
+        <p class="eyebrow">Готовится к выпуску · 2026</p>
+        <h2 class="h-sub mt-4">
+          Семь моделей, которые скоро появятся в каталоге.
+        </h2>
+      </div>
+      <p class="max-w-md text-[var(--color-ink-700)]">
+        Публикуем по мере готовности фото и планировок. Хотите первыми получить материалы — оставьте заявку.
+      </p>
+    </div>
+    <div class="mt-10 grid gap-4 md:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      {soonModels.map((m) => <ModelCard model={m} variant="compact" />)}
+    </div>
+  </section>
+
+  <!-- TECHNOLOGY -->
+  <section id="technology" class="bg-[var(--color-ink-100)]">
+    <div class="container-x py-20 md:py-28">
+      <div class="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
+        <div data-reveal>
+          <p class="eyebrow">Технологии</p>
+          <h2 class="h-section mt-5">
+            Пирог стены — четыре слоя и ни одного «на глазок».
+          </h2>
+          <p class="mt-6 text-[var(--color-ink-700)] leading-relaxed text-lg max-w-lg">
+            Стальная сварная рама несёт нагрузку. Внутренний объём — пенополиуретан 150 мм, замкнутый контур без мостиков холода. Снаружи — вентилируемый фасад, изнутри — гипсоволокно и декоративная отделка.
+          </p>
+          <dl class="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 max-w-md">
+            <div>
+              <dt class="eyebrow">Тепловая изоляция</dt>
+              <dd class="mt-1 font-display font-extrabold text-xl">ППУ 150 мм</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Звукоизоляция</dt>
+              <dd class="mt-1 font-display font-extrabold text-xl">&gt; 55 дБ</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Вентиляция</dt>
+              <dd class="mt-1 font-display font-extrabold text-xl">Приточно-вытяжная</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Срок службы</dt>
+              <dd class="mt-1 font-display font-extrabold text-xl">от 20 лет</dd>
+            </div>
+          </dl>
+        </div>
+        <WallSection />
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="container-x py-20 md:py-24">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10" data-reveal>
+      <div>
+        <p class="eyebrow">Как мы работаем</p>
+        <h2 class="h-sub mt-4">Заглянуть внутрь модуля</h2>
+      </div>
+      <p class="max-w-md text-[var(--color-ink-700)]">
+        Короткое видео — как модуль выглядит в&nbsp;работе.
+      </p>
+    </div>
+    <div class="relative rounded-[var(--radius-card)] overflow-hidden aspect-video bg-[var(--color-ink-100)]" data-reveal>
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/GZ7wajx_eac?rel=0&modestbranding=1"
+        title="Модульные дома MK-ГРУПП"
+        loading="lazy"
+        frameborder="0"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+        class="absolute inset-0 w-full h-full"
+      ></iframe>
+    </div>
+  </section>
+
+  <!-- B2B: GLAMPING / HOTELS -->
+  <section class="on-dark bg-[var(--color-ink)] text-[var(--color-ink-50)]">
+    <div class="container-x py-20 md:py-28 grid md:grid-cols-12 gap-10 md:gap-16 items-start">
+      <div class="md:col-span-5" data-reveal>
+        <p class="eyebrow text-[var(--color-accent)]">Глэмпинг-отели</p>
+        <h2 class="h-section mt-5">
+          Комплексная поставка модулей для&nbsp;объектов размещения.
+        </h2>
+      </div>
+      <div class="md:col-span-7 space-y-5 text-lg text-[var(--color-ink-300)] leading-relaxed" data-reveal>
+        <p>
+          Работаем с&nbsp;глэмпинг-площадками, апарт-отелями, базами отдыха и&nbsp;муниципальными туристическими объектами. Модульный формат подходит и&nbsp;под&nbsp;плотную застройку, и&nbsp;под&nbsp;одиночные объекты в&nbsp;труднодоступных местах.
+        </p>
+        <p>
+          Соответствуем требованиям к&nbsp;гостиницам 3&ndash;4 звезды. Под&nbsp;заявку на&nbsp;грант&nbsp;&mdash; готовим пакет документов вместе с&nbsp;коммерческим предложением.
+        </p>
+        <div class="pt-4 flex flex-col sm:flex-row gap-3">
+          <a href="#contact-form" class="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[var(--radius-pill)] bg-[var(--color-accent)] text-[var(--color-ink)] font-medium hover:bg-[var(--color-accent-600)] transition-colors">
+            Обсудить проект
+          </a>
+          <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[var(--radius-pill)] border border-[var(--color-ink-700)] font-medium hover:bg-white/5 transition-colors">
+            Написать в WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="container-x py-20 md:py-28">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6" data-reveal>
+      <div>
+        <p class="eyebrow">Галерея</p>
+        <h2 class="h-section mt-5 max-w-3xl">
+          Реализованные объекты
+        </h2>
+      </div>
+      <p class="max-w-md text-[var(--color-ink-700)]">
+        Реальные фото производства, установок и&nbsp;интерьеров. Без&nbsp;рендеров.
+      </p>
+    </div>
+    <div class="mt-12 grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
+      {gallery.map((g, i) => (
+        <button
+          type="button"
+          data-lightbox-trigger
+          data-src={asset(g.src)}
+          data-alt={g.alt}
+          aria-label={`Открыть изображение: ${g.alt}`}
+          data-reveal
+          class="group relative overflow-hidden rounded-[var(--radius-card)] aspect-[4/3] bg-[var(--color-ink-300)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-4"
+          style={i % 5 === 0 ? "grid-column: span 2; aspect-ratio: 16/10;" : undefined}
+        >
+          <img
+            src={asset(g.src)}
+            alt={g.alt}
+            loading="lazy"
+            decoding="async"
+            width="1200"
+            height="900"
+            class="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] group-hover:scale-[1.05]"
+          />
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process" class="bg-[var(--color-ink-100)]">
+    <div class="container-x py-20 md:py-28">
+      <div data-reveal class="max-w-3xl">
+        <p class="eyebrow">Как мы работаем</p>
+        <h2 class="h-section mt-5">
+          От заявки до ключей — прозрачный процесс.
+        </h2>
+      </div>
+      <ol class="mt-16 grid gap-6 md:grid-cols-5">
+        {process.map((p) => (
+          <li data-reveal class="relative pt-6 border-t border-[var(--color-ink-300)]">
+            <span class="block font-display text-sm text-[var(--color-accent-700)] tracking-[0.14em]">
+              {p.step}
+            </span>
+            <h3 class="mt-5 font-display font-extrabold text-xl">{p.title}</h3>
+            <p class="mt-3 text-sm text-[var(--color-ink-700)] leading-relaxed">{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="container-x py-20 md:py-24">
+    <div class="grid md:grid-cols-12 gap-10 md:gap-16 items-start">
+      <div class="md:col-span-5" data-reveal>
+        <p class="eyebrow">Гарантия производства</p>
+        <h2 class="h-section mt-5">
+          Стоим за каждым швом.
+        </h2>
+      </div>
+      <div class="md:col-span-7 text-lg text-[var(--color-ink-700)] leading-relaxed" data-reveal>
+        <p>
+          Мы состоим в ассоциации <strong class="text-[var(--color-ink-900)]">Российского союза туриндустрии</strong>. Модули соответствуют отраслевым требованиям к объектам размещения и подходят под гранты на развитие туризма.
+        </p>
+        <p class="mt-5">
+          Гарантию на стальную раму и основные узлы фиксируем в договоре — срок и условия зависят от модели и сценария эксплуатации. Технология производства — по стандартам модульного строительства.
+        </p>
+        <div class="mt-8 inline-flex items-center gap-4 px-5 py-4 rounded-[var(--radius-card)] bg-[var(--color-ink-100)] border border-[var(--color-ink-300)]">
+          <div class="w-12 h-12 rounded-full bg-[var(--color-ink)] text-[var(--color-ink-50)] flex items-center justify-center font-display font-extrabold">
+            РСТ
+          </div>
+          <div class="text-sm">
+            <p class="font-medium text-[var(--color-ink-900)]">Член ассоциации</p>
+            <p class="text-[var(--color-ink-500)]">Российский союз туриндустрии</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="bg-[var(--color-ink-100)]">
+    <div class="container-x py-20 md:py-28">
+      <div class="grid md:grid-cols-12 gap-10 md:gap-16">
+        <div class="md:col-span-4" data-reveal>
+          <p class="eyebrow">FAQ</p>
+          <h2 class="h-section mt-5">
+            Частые вопросы
+          </h2>
+          <p class="mt-6 text-[var(--color-ink-700)]">
+            Не нашли ответ? <a href="#contact-form" class="accent-link hover:text-[var(--color-ink-900)]">Напишите нам</a> — в&nbsp;том числе про&nbsp;то, чего нет на&nbsp;сайте.
+          </p>
+        </div>
+        <div class="md:col-span-8 divide-y divide-[var(--color-ink-300)] border-y border-[var(--color-ink-300)]">
+          {faqs.map((f) => (
+            <details class="group py-5" data-reveal>
+              <summary class="flex items-start justify-between gap-8 cursor-pointer list-none">
+                <span class="font-display font-medium text-lg md:text-xl">{f.q}</span>
+                <span class="shrink-0 mt-1 text-[var(--color-ink-500)] transition-transform group-open:rotate-45" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </summary>
+              <p class="mt-4 text-[var(--color-ink-700)] leading-relaxed max-w-2xl">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FORM -->
+  <section class="on-dark bg-[var(--color-ink)] text-[var(--color-ink-50)]">
+    <div class="container-x py-20 md:py-28">
+      <div class="grid md:grid-cols-12 gap-10 md:gap-16">
+        <div class="md:col-span-5" data-reveal>
+          <p class="eyebrow text-[var(--color-accent)]">Консультация</p>
+          <h2 class="h-section mt-5">
+            Посчитаем ваш модуль за 1–2 дня.
+          </h2>
+          <p class="mt-6 text-[var(--color-ink-300)] max-w-md leading-relaxed">
+            Оставьте контакт — менеджер перезвонит в рабочее время, {site.hours.toLowerCase()}. Обычно отвечаем в течение часа.
+          </p>
+          <div class="mt-10 space-y-3 text-sm text-[var(--color-ink-300)]">
+            <p><a class="hover:text-[var(--color-ink-50)]" href={site.phoneHref}>{site.phone}</a></p>
+            <p><a class="hover:text-[var(--color-ink-50)]" href={site.emailHref}>{site.email}</a></p>
+            <p>{site.address}</p>
+          </div>
+        </div>
+        <div class="md:col-span-7 bg-[var(--color-surface)] text-[var(--color-ink-900)] rounded-[var(--radius-card)] p-6 md:p-10" data-reveal>
+          <ContactForm />
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
